@@ -4,11 +4,11 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { field } from "./draw.mjs";
 
 const LOGIN = "morganzwest", out = process.argv[2] || "images";
-// The projects under the threads. `kind` picks the model in model.mjs: gate, hall or grid.
+// The projects under the threads. `kind` picks the model in model.mjs: gate, laptop or tiles.
 const PROJECTS = [
-  { name: "Weir", kind: "gate", text: "The control layer for AI agents. Every action is checked, approved and recorded.", meta: "TypeScript, early preview" },
-  { name: "hsemulator", kind: "hall", text: "Test HubSpot workflow code on your own machine before it reaches a live portal.", meta: "Rust, on Scoop and Winget" },
-  { name: "Snapdoku", kind: "grid", text: "Solves a Sudoku, explains each step in plain words and generates new puzzles.", meta: "Python, in progress" },
+  { name: "weir", kind: "gate", text: "The control layer for AI agents. Every action is checked, approved and recorded.", meta: "TypeScript, early preview" },
+  { name: "hsemulator", kind: "laptop", text: "Test HubSpot workflow code on your own machine before it reaches a live portal.", meta: "Rust, on Winget" },
+  { name: "snapdoku", kind: "tiles", text: "Solves a Sudoku, explains each step in plain words and generates new puzzles.", meta: "Python" },
 ];
 
 async function ask(query) {

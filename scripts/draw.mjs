@@ -62,10 +62,10 @@ const fill = (s, n) => s.split(" ").reduce((o, w) => ((o.at(-1) + " " + w).lengt
 export function field(weeks, res, theme, narrow, mix) {
   const t = T[theme], W = narrow ? 420 : 860, L = narrow ? 24 : 44, pct = Math.round((res.priv / res.total) * 100), tot = res.total.toLocaleString("en-GB"), rows = mix || [];
   const say = narrow ? ["I set the direction, own", "the systems, and write", "code when a problem", "warrants it."] : ["I set the direction, own the systems,", "and write code when a problem warrants it."];
-  const A = narrow ? 78 : 112, yc = narrow ? 384 : 346, cord = narrow ? 330 : 812, x1 = mix ? (narrow ? 282 : 726) : W + (narrow ? 0 : 0), mY = yc + A + 32;
+  const A = narrow ? 78 : 112, yc = narrow ? 376 : 334, cord = narrow ? 330 : 812, x1 = mix ? (narrow ? 282 : 726) : W + (narrow ? 0 : 0), mY = yc + A + 32;
   // Desktop: the three models stand in a row on the cord. Phone: the cord runs down through them.
   const top = mY + (narrow ? 104 : 88), rh = 206, cols = [168, 430, 676], s0 = narrow ? 18 : 27, gy = narrow ? 0 : top + 190, at = rows.map((q, i) => (narrow ? [cord, top + i * rh + 88] : [cols[i], gy]));
-  const H = !mix ? mY + 28 : narrow ? top + rows.length * rh - 26 : gy + 194, top5 = { gate: [0, -4.05], hall: [0.94, -3.75], grid: [-0.62, -3.72] };
+  const H = !mix ? mY + 28 : narrow ? top + rows.length * rh - 26 : gy + 194, top5 = { gate: [0, -4.05], laptop: [-0.64, -3.66], tiles: [0.69, -4.05] };
   let tail = [], S; const o0 = { x0: 0, x1, yc, A, count: narrow ? 64 : 110, id: "s", t };
   if (mix) {
     const y0 = yc + Math.sin(52 * 0.17) * A * 0.07, h0 = A * Math.sqrt(weeks.at(-1)[1] / Math.max(...weeks.map((w) => w[1]))), from = { x: x1, y: y0, h: h0 };
@@ -83,7 +83,6 @@ export function field(weeks, res, theme, narrow, mix) {
   const shut = best(spots.filter((k) => k > 8 && Math.abs(k - open) > 9 && Math.abs(k - pk) > 8), (k) => mean(k, (w) => (w[1] ? w[2] / w[1] : 0)) * 200 - tall(k));
   if (weeks.some((w) => w[1] > w[2])) o += tx("I", r1(Math.max(L + 22, P[open].x)), r1(P[open].y + tall(open) + 24), "Public", 14, t.acc, 'text-anchor="middle"');
   o += tx("I", r1(P[shut].x), r1(P[shut].y - tall(shut) - 14), "Private", 14, t.mut, 'text-anchor="middle"');
-  if (!narrow) o += tx("I", r1(Math.max(L + 60, P[pk].x)), r1(P[pk].y - A - 12), `${weeks[pk][1].toLocaleString("en-GB")} in one week`, 14, t.ink, 'text-anchor="middle"');
   o += months(weeks, P, mY, t, narrow ? 3 : 2);
   if (mix) {
     if (narrow) o += tx("F", L - 1, top - 34, "Public projects", 26, t.ink);

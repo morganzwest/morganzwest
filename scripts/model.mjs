@@ -6,9 +6,9 @@ const MAT = {
   dark: { card: ["#666E78", "#4C535B", "#3A4047"], base: ["#434A51", "#30353B", "#272B30"], water: ["#31437C", "#28376A", "#202C55"], core: ["#5F88FF", "#3B69F1", "#2B51C9"], door: "#FFE9CC", win: "#FFE6C4", shade: "#000000", so: 0.42 },
 };
 // "auto" holds both themes: every colour is a CSS variable that follows the viewer's light or dark setting.
-const flat = (m) => ({ ...Object.fromEntries(["card", "base", "water", "core"].flatMap((k) => m[k].map((c, i) => [k + i, c]))), door: m.door, win: m.win, lit: m.lit, shade: m.shade, so: m.so });
-MAT.light.lit = "none"; MAT.dark.lit = MAT.dark.win;
-MAT.auto = { ...Object.fromEntries(["card", "base", "water", "core"].map((k) => [k, [0, 1, 2].map((i) => `var(--m-${k}${i})`)])), ...Object.fromEntries(["door", "win", "lit", "shade", "so"].map((k) => [k, `var(--m-${k})`])) };
+const flat = (m) => ({ ...Object.fromEntries(["card", "base", "water", "core"].flatMap((k) => m[k].map((c, i) => [k + i, c]))), door: m.door, win: m.win, key: m.key, dig: m.dig, on: m.on, shade: m.shade, so: m.so });
+Object.assign(MAT.light, { key: "#D3D2CD", dig: "#0F1524", on: "#FFFFFF" }); Object.assign(MAT.dark, { key: "#434A52", dig: "#FFE6C4", on: "#FFFFFF" });
+MAT.auto = { ...Object.fromEntries(["card", "base", "water", "core"].map((k) => [k, [0, 1, 2].map((i) => `var(--m-${k}${i})`)])), ...Object.fromEntries(["door", "win", "key", "dig", "on", "shade", "so"].map((k) => [k, `var(--m-${k})`])) };
 export const modelVars = (theme) => Object.entries(flat(MAT[theme])).map(([k, v]) => `--m-${k}:${v}`).join(";");
 export function model(kind, theme, cx, cy, s) {
   const m = MAT[theme], P = (x, y, z) => [cx + (x * ca - z * sa) * s, cy - (-x * sa * se + y * ce - z * ca * se) * s];
@@ -27,19 +27,29 @@ export function model(kind, theme, cx, cy, s) {
     box(0.2, 0, 0.26, 2.2, 1.75, y0 + 0.55, "core"); box(-1.65, 0, 3.1, 2.28, 0.85, y0, "water");
     box(0.2, 1.5, 0.8, 0.8, 3.1, y0); front(0.2, 1.901, 0.26, 1.1, y0 + 0.5, m.win); side(-0.201, 1.5, 0.26, 1.1, y0 + 1.5, m.win); side(-0.201, -1.5, 0.26, 0.9, y0 + 1.7, m.win);
     box(0.2, 0, 1, 4.1, 0.4, y0 + 3.1); box(-1.75, 1.25, 2.9, 0.22, 1.15, y0); box(1.95, 1.25, 2.5, 0.22, 1.15, y0);
-  } else if (kind === "hall") {
-    const x = 0.75, w = 4, d = 3.2, h = 1.6, r = 0.95, n = 3, a = x - w / 2, fw = w / n, zf = d / 2, zb = -d / 2, Y = y0 + h;
-    plinth(6.4, 4.4, [[x, 0, w, d, h + r * 0.7], [-2.25, 0.3, 1.1, 2.6, 1.3]]);
-    for (let i = n - 1; i >= 0; i--) { const p = a + fw * i; o += poly([[p + fw / 2, Y + r, zb], [p + fw, Y, zb], [p + fw, Y, zf], [p + fw / 2, Y + r, zf]], m.core[2]) + poly([[p, Y, zb], [p + fw / 2, Y + r, zb], [p + fw / 2, Y + r, zf], [p, Y, zf]], m.core[0]); }
-    side(a, 0, d, h, y0, m.core[1]);
-    o += `<path d="M${[[a, y0, zf], [a, Y, zf], ...Array.from({ length: n }, (_, i) => [[a + fw * (i + 0.5), Y + r, zf], [a + fw * (i + 1), Y, zf]]).flat(), [a + w, y0, zf]].map((p) => P(...p).map(f1).join(" ")).join("L")}Z" fill="${m.core[2]}"/>`;
-    for (let i = 0; i < n; i++) front(a + fw * (i + 0.5), zf + 0.01, fw * 0.42, h * 0.62, y0, m.door);
-    box(-2.25, 0.3, 1.1, 2.6, 1.3, y0); for (let i = 0; i < 5; i++) side(-2.801, -0.7 + i * 0.5, 0.2, 0.8, y0 + 0.2, m.win);
+  } else if (kind === "laptop") {
+    // Your own machine, running the code: the screen is the coloured part.
+    const w = 4.7, t = y0 + 0.26, zs = -1.2, zf = zs + 0.111, h = 3.05, L = -w / 2;
+    plinth(6.4, 4.6, [[0, 0.35, w, 3.2, 0.26], [0, zs, w, 0.22, h]]);
+    box(0, 0.35, w, 3.2, 0.26, y0); box(0, zs, w, 0.22, h, t);
+    const pane = (x0, x1, a, b, fill) => (o += poly([[x0, t + a, zf], [x1, t + a, zf], [x1, t + b, zf], [x0, t + b, zf]], fill));
+    pane(L + 0.16, -L - 0.16, 0.2, h - 0.16, m.core[1]);
+    [[0, 1.5], [0.35, 1.9], [0.35, 1.2], [0, 0.7]].forEach(([a, b], k) => pane(L + 0.5 + a, L + 0.5 + a + b, h - 0.72 - k * 0.42, h - 0.56 - k * 0.42, m.on));
+    o += `<path d="M${[[0.55, 1.45], [1.05, 0.9], [1.85, 2.1]].map(([x, y]) => P(x, t + y, zf).map(f1).join(" ")).join("L")}" fill="none" stroke="${m.on}" stroke-width="${f1(s * 0.24)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const flat = (x, z, a, b, fill) => (o += poly([[x, t, z], [x + a, t, z], [x + a, t, z + b], [x, t, z + b]], fill));
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 10; c++) flat(L + 0.36 + c * 0.4, -0.72 + r * 0.42, 0.31, 0.32, m.key);
+    flat(-0.75, 0.75, 1.5, 0.85, m.key);
   } else {
-    // One Sudoku box: nine blocks, each as tall as its digit.
-    const D = [[1, 9, 8], [6, 7, 2], [5, 3, 4]], p = 1.42, q = 1.16, at = []; D.forEach((row, r) => row.forEach((n, c) => at.push([n, (c - 1) * p, (r - 1) * p])));
-    plinth(5, 5, at.map(([n, x, z]) => [x, z, q, q, n * 0.33]));
-    at.sort((a, b) => a[2] * ca + a[1] * sa - (b[2] * ca + b[1] * sa)).forEach(([n, x, z]) => { box(x, z, q, q, n * 0.33, y0, n === 9 ? "core" : "card"); for (let i = 0; i < n; i++) { const wy = y0 + i * 0.33 + 0.1, cl = n === 9 ? m.door : m.win; side(x - q / 2 - 0.001, z, q * 0.62, 0.13, wy, cl); if (theme !== "light") front(x, z + q / 2 + 0.001, q * 0.62, 0.13, wy, theme === "dark" ? cl : m.lit); } });
+    // One Sudoku box. Eight digits are in place and the ninth is dropping into its slot.
+    const D = [[5, 3, 4], [6, 7, 2], [1, 9, 8]], p = 1.5, q = 1.38, h = 0.72, at = [], ty = y0 + 0.12;
+    D.forEach((row, r) => row.forEach((n, c) => at.push([n, (c - 1) * p, (r - 1) * p])));
+    const tile = (n, x, z, y, mat, ink) => { box(x, z, q, q, h, y, mat); const [X, Y] = P(x, y + h, z), k = s * 1.12, dy = 0.36; o += `<text class="I" transform="matrix(${[ca, sa * se, -sa, ca * se, X - sa * dy * k, Y + ca * se * dy * k].map((v) => +v.toFixed(3)).join(" ")})" font-size="${f1(k)}" text-anchor="middle" fill="${ink}">${n}</text>`; };
+    plinth(5.1, 5.1, []); box(0, 0, 4.75, 4.75, 0.12, y0, "base");
+    at.sort((a, b) => a[2] * ca + a[1] * sa - (b[2] * ca + b[1] * sa));
+    for (const [n, x, z] of at) if (n === 4) { const c = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [x + (a * q) / 2, ty + 0.001, z + (b * q) / 2]); o += poly(c, m.core[2]); } else tile(n, x, z, ty, "card", m.dig);
+    const [n, x, z] = at.find((a) => a[0] === 4), up = ty + 1.7;
+    for (const [a, b] of [[-1, 1], [1, 1], [-1, -1]]) { const A = P(x + (a * q) / 2, up, z + (b * q) / 2), B = P(x + (a * q) / 2, ty + h, z + (b * q) / 2); o += `<path d="M${A.map(f1).join(" ")}L${B.map(f1).join(" ")}" stroke="${m.core[1]}" stroke-width="1.2" stroke-dasharray="2 3"/>`; }
+    tile(n, x, z, up, "core", m.on);
   }
   return o;
 }

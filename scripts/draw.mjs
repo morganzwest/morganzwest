@@ -73,7 +73,7 @@ export function field(weeks, res, theme, narrow, mix) {
     else { const rad = cord - x1, y = y0 + rad, end = at.at(-1)[1], n = 14; for (let i = 1; i <= 6; i++) { const k = i / 6, a = (k * Math.PI) / 2; tail.push({ x: x1 + Math.sin(a) * rad, y: y0 + (1 - Math.cos(a)) * rad, nx: -Math.sin(a), ny: Math.cos(a), h: h0 * (1 - k) ** 1.3 + 5 }); } for (let i = 1; i <= n; i++) tail.push({ x: cord, y: y + ((end - y) * i) / n, nx: -1, ny: 0, h: 5 }); }
     S = silkTail(weeks, { ...o0, tail, field: true });
   } else S = silk(weeks, o0);
-  const cloth = mix ? `<g fill="none" stroke-width=".9" stroke-linecap="round"><g clip-path="url(#u)">${S.main}</g>${S.tail}${S.pulse}</g>` : `<g clip-path="url(#u)">${S.body}</g>`;
+  const cloth = mix ? `<g fill="none" stroke-width=".9" stroke-linecap="round"><g clip-path="url(#u)">${S.main}</g>${S.tail}<g class="br" style="animation-delay:2.9s">${S.pulse}</g></g>` : `<g clip-path="url(#u)">${S.body}</g>`;
   let o = `<defs>${S.defs}<clipPath id="c"><rect width="${W}" height="${H}" rx="6"/></clipPath><clipPath id="u"><rect class="un" width="${W}" height="${H}"/></clipPath></defs><g clip-path="url(#c)"><rect width="${W}" height="${H}" fill="${t.bg}"/>${cloth}`;
   o += lockup(L, narrow ? 30 : 38, narrow ? 28 : 30, t.core, t.ink) + say.map((l, i) => tx("F", L - 1, (narrow ? 106 : 124) + i * (narrow ? 33 : 41), l, narrow ? 31 : 38, t.ink)).join("");
   const cy = narrow ? 238 : 200; o += narrow ? tx("I", L, cy, `${tot} contributions this year.`, 16, t.mut) + tx("I", L, cy + 21, `You can see ${100 - pct}% of them.`, 16, t.mut) : tx("I", L, cy, `${tot} contributions this year. You can see ${100 - pct}% of them.`, 17, t.mut);

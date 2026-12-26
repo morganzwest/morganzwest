@@ -5,6 +5,11 @@ const MAT = {
   light: { card: ["#F7F6F2", "#E4E3DE", "#CBCAC5"], base: ["#EAE9E4", "#CFCEC9", "#B9B8B3"], water: ["#C9D2EE", "#B4C0E4", "#9FADD6"], core: ["#2F5BEB", "#1743D6", "#0F2F9F"], door: "#0A1F6B", win: "#B4B3AE", shade: "#0F1524", so: 0.17 },
   dark: { card: ["#666E78", "#4C535B", "#3A4047"], base: ["#434A51", "#30353B", "#272B30"], water: ["#31437C", "#28376A", "#202C55"], core: ["#5F88FF", "#3B69F1", "#2B51C9"], door: "#FFE9CC", win: "#FFE6C4", shade: "#000000", so: 0.42 },
 };
+// "auto" holds both themes: every colour is a CSS variable that follows the viewer's light or dark setting.
+const flat = (m) => ({ ...Object.fromEntries(["card", "base", "water", "core"].flatMap((k) => m[k].map((c, i) => [k + i, c]))), door: m.door, win: m.win, lit: m.lit, shade: m.shade, so: m.so });
+MAT.light.lit = "none"; MAT.dark.lit = MAT.dark.win;
+MAT.auto = { ...Object.fromEntries(["card", "base", "water", "core"].map((k) => [k, [0, 1, 2].map((i) => `var(--m-${k}${i})`)])), ...Object.fromEntries(["door", "win", "lit", "shade", "so"].map((k) => [k, `var(--m-${k})`])) };
+export const modelVars = (theme) => Object.entries(flat(MAT[theme])).map(([k, v]) => `--m-${k}:${v}`).join(";");
 export function model(kind, theme, cx, cy, s) {
   const m = MAT[theme], P = (x, y, z) => [cx + (x * ca - z * sa) * s, cy - (-x * sa * se + y * ce - z * ca * se) * s];
   const f1 = (v) => +v.toFixed(1), poly = (pts, fill, more = "") => `<path d="M${pts.map((p) => P(...p).map(f1).join(" ")).join("L")}Z" fill="${fill}"${more}/>`;
@@ -34,7 +39,7 @@ export function model(kind, theme, cx, cy, s) {
     // One Sudoku box: nine blocks, each as tall as its digit.
     const D = [[1, 9, 8], [6, 7, 2], [5, 3, 4]], p = 1.42, q = 1.16, at = []; D.forEach((row, r) => row.forEach((n, c) => at.push([n, (c - 1) * p, (r - 1) * p])));
     plinth(5, 5, at.map(([n, x, z]) => [x, z, q, q, n * 0.33]));
-    at.sort((a, b) => a[2] * ca + a[1] * sa - (b[2] * ca + b[1] * sa)).forEach(([n, x, z]) => { box(x, z, q, q, n * 0.33, y0, n === 9 ? "core" : "card"); for (let i = 0; i < n; i++) { const wy = y0 + i * 0.33 + 0.1, cl = n === 9 ? m.door : m.win; side(x - q / 2 - 0.001, z, q * 0.62, 0.13, wy, cl); if (theme === "dark") front(x, z + q / 2 + 0.001, q * 0.62, 0.13, wy, cl); } });
+    at.sort((a, b) => a[2] * ca + a[1] * sa - (b[2] * ca + b[1] * sa)).forEach(([n, x, z]) => { box(x, z, q, q, n * 0.33, y0, n === 9 ? "core" : "card"); for (let i = 0; i < n; i++) { const wy = y0 + i * 0.33 + 0.1, cl = n === 9 ? m.door : m.win; side(x - q / 2 - 0.001, z, q * 0.62, 0.13, wy, cl); if (theme !== "light") front(x, z + q / 2 + 0.001, q * 0.62, 0.13, wy, theme === "dark" ? cl : m.lit); } });
   }
   return o;
 }

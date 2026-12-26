@@ -1,11 +1,14 @@
 // Every README image is drawn here as a standalone SVG: no scripts, no outside requests.
 import { readFileSync } from "node:fs";
-import { model } from "./model.mjs";
+import { model, modelVars } from "./model.mjs";
 // Cobalt by day, graphite and blue by night, as on morganwest.me.
 export const T = {
   dark: { bg: "#1d2023", ink: "#f0f0ee", mut: "#a9adb1", acc: "#6f90ff", core: "#3b69f1", on: "#ffffff", pub: "#6f90ff", bad: "#ff9a80", line: "#c3c7cb", lead: "#8d949b", so: 0.36, po: 0.9, pulse: "#ffffff", box: "#2a2e32" },
   light: { bg: "#dfe1e4", ink: "#0f1524", mut: "#495062", acc: "#1743d6", core: "#1743d6", on: "#ffffff", pub: "#1743d6", bad: "#b3261e", line: "#495062", lead: "#191918", so: 0.42, po: 0.85, pulse: "#0f1524", box: "#f7f8f9" },
 };
+const vars = (theme) => Object.entries(T[theme]).map(([k, v]) => `--${k}:${v}`).join(";") + ";" + modelVars(theme);
+const BOTH = `:root{${vars("light")}}@media(prefers-color-scheme:dark){:root{${vars("dark")}}}`;
+T.auto = Object.fromEntries(Object.keys(T.dark).map((k) => [k, `var(--${k})`]));
 const FONT = readFileSync(new URL("../assets/host-grotesk.woff2", import.meta.url), "base64");
 // The logo pack's own outlines: icon first, then the name.
 const LOGO = [...readFileSync(new URL("../assets/logo.svg", import.meta.url), "utf8").matchAll(/<path[^>]* d="([^"]+)"/g)].map((m) => m[1]);
@@ -94,7 +97,7 @@ export function field(weeks, res, theme, narrow, mix) {
       else { const X = [L, 304, 564][i]; lines.forEach((l, j) => (o += tx("I", X, y + 86 + j * 22, l, 15.5, t.mut))); o += tx("I", X, y + 93 + lines.length * 22, q.meta, 14.5, t.acc); }
     });
   }
-  return svg(W, H, `Morgan West, Head of Technology. ${say.join(" ")} ${tot} contributions this year, ${pct}% of them private, drawn as threads.${mix ? " Projects: " + rows.map((q) => `${q.name}. ${q.text}`).join(" ") : ""}`, S.css + ".tl{animation:tl .9s ease-in-out 2s backwards}@keyframes tl{from{stroke-dasharray:1 1;stroke-dashoffset:1}to{stroke-dasharray:1 1;stroke-dashoffset:0}}.br{animation:br .7s ease-out backwards}@keyframes br{from{opacity:0}}", o + "</g>");
+  return svg(W, H, `Morgan West, Head of Technology. ${say.join(" ")} ${tot} contributions this year, ${pct}% of them private, drawn as threads.${mix ? " Projects: " + rows.map((q) => `${q.name}. ${q.text}`).join(" ") : ""}`, (theme === "auto" ? BOTH : "") + S.css + ".tl{animation:tl .9s ease-in-out 2s backwards}@keyframes tl{from{stroke-dasharray:1 1;stroke-dashoffset:1}to{stroke-dasharray:1 1;stroke-dashoffset:0}}.br{animation:br .7s ease-out backwards}@keyframes br{from{opacity:0}}", o + "</g>");
 }
 // The strand that leaves the field, runs down the edge and turns into the cursor.
 function strand({ from, cord, Y, xe }) {

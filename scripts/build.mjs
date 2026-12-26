@@ -1,4 +1,4 @@
-// Fetches the last year of contribution counts and redraws the four images. No dependencies.
+// Fetches the last year of contribution counts and redraws the three images. No dependencies.
 // usage: GITHUB_TOKEN=... node scripts/build.mjs <output folder>
 import { mkdirSync, writeFileSync } from "node:fs";
 import { field } from "./draw.mjs";
@@ -34,5 +34,6 @@ if (data.length < 52 || !total) throw new Error(`Unexpected calendar: ${data.len
 if (!priv) throw new Error("No private contributions reported. Check that the profile setting to include private contributions is still on.");
 
 mkdirSync(out, { recursive: true });
-for (const theme of ["dark", "light"]) for (const [size, narrow] of [["wide", false], ["phone", true]]) writeFileSync(`${out}/profile-${size}-${theme}.svg`, field(data, { total, priv }, theme, narrow, PROJECTS));
+// GitHub's own script ignores any width rule on a source that also names a theme, so the phone image carries both themes itself.
+for (const [name, theme, narrow] of [["wide-dark", "dark", false], ["wide-light", "light", false], ["phone", "auto", true]]) writeFileSync(`${out}/profile-${name}.svg`, field(data, { total, priv }, theme, narrow, PROJECTS));
 console.log(`${total} contributions, ${priv} private, ${data.length} weeks`);
